@@ -8,8 +8,20 @@ import { useState } from "react";
  *  just a static thumbnail + play button until clicked, and only then
  *  mounts the actual iframe (with autoplay, since the click already
  *  expressed intent to watch). */
-export default function YouTubeFacade({ videoId, title }: { videoId: string; title: string }) {
+export default function YouTubeFacade({
+  videoId,
+  title,
+  thumbnailUrl,
+}: {
+  videoId: string;
+  title: string;
+  /** The public Atom feed's thumbnail, with YouTube's standard image as fallback. */
+  thumbnailUrl?: string;
+}) {
   const [loaded, setLoaded] = useState(false);
+  const maxResolutionThumbnail = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+  const fallbackThumbnail = thumbnailUrl ?? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  const [imageSrc, setImageSrc] = useState(maxResolutionThumbnail);
 
   if (loaded) {
     return (
@@ -35,10 +47,16 @@ export default function YouTubeFacade({ videoId, title }: { videoId: string; tit
       {/* eslint-disable-next-line @next/next/no-img-element -- a static YouTube
           thumbnail URL isn't a local/remote asset next/image needs to optimize */}
       <img
-        src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
+        src={imageSrc}
         alt={title}
         className="h-full w-full object-cover"
         loading="lazy"
+        onError={() => {
+          // Some YouTube uploads have no max-resolution image. In that case,
+          // fall back to the public Atom-feed thumbnail rather than showing a
+          // broken image.
+          if (imageSrc !== fallbackThumbnail) setImageSrc(fallbackThumbnail);
+        }}
       />
       <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition-colors duration-200 group-hover:bg-black/45">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 shadow-lg transition-transform duration-200 group-hover:scale-110 sm:h-20 sm:w-20">

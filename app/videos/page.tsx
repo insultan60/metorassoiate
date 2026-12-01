@@ -31,54 +31,6 @@ const FEATURED_VIDEO = {
   duration: "PT33S",
 };
 
-/** Existing role walk-throughs remain fixed rather than joining the auto-feed. */
-const ARCHIVE_YOUTUBE_VIDEOS = [
-  {
-    id: "NUT1r1Mrp14",
-    title: "Resident Engineer / Project Manager, northeastern Illinois",
-    description:
-      "A walk-through of an open resident engineer and project manager search covering roadway, highway and bridge construction oversight in northeastern Illinois.",
-    uploadDate: "2026-10-15T17:45:49-07:00",
-    duration: "PT28S",
-  },
-  {
-    id: "7nR8p4NyXwI",
-    title: "Senior Mechanical Systems Engineer, thermal energy storage",
-    description:
-      "A walk-through of an open senior mechanical systems engineer search covering thermal energy storage and chilled-water cooling for data centers.",
-    uploadDate: "2026-10-13T13:17:23-07:00",
-    duration: "PT36S",
-  },
-  {
-    id: "UeVXo4WaCfY",
-    title: "Traffic Engineer, Chicago area",
-    description: "A walk-through of an open traffic engineer search in the Chicago area.",
-    uploadDate: "2026-10-07T04:03:06-07:00",
-    duration: "PT29S",
-  },
-  {
-    id: "ptUCw1_pjig",
-    title: "Senior Refrigeration & Utilities Manager",
-    description: "A walk-through of an open senior refrigeration and utilities manager search.",
-    uploadDate: "2026-09-25T11:21:40-07:00",
-    duration: "PT39S",
-  },
-  {
-    id: "b6lp9i9w9PQ",
-    title: "Process Engineer, food manufacturing in Virginia",
-    description: "A walk-through of an open process engineer search in food manufacturing in Virginia.",
-    uploadDate: "2026-09-27T00:59:15-07:00",
-    duration: "PT49S",
-  },
-  {
-    id: "fPi4M7brMLw",
-    title: "Director of Land Development, Tucson",
-    description: "A walk-through of an open director of land development search in Tucson.",
-    uploadDate: "2026-09-29T05:47:20-07:00",
-    duration: "PT26S",
-  },
-];
-
 /* VideoObject for the YouTube videos.
  *
  * Without this the videos are invisible as video results and the Videos
@@ -87,14 +39,14 @@ const ARCHIVE_YOUTUBE_VIDEOS = [
  * a play button rather than an iframe, which is right for performance and
  * leaves a crawler no player to recognise. The markup is what tells it.
  *
- * The automatic feed supplies upload dates and durations from YouTube, so the
- * schema remains current as eligible videos are published. */
+ * The automatic feed supplies the title and upload date from YouTube, so the
+ * schema remains current as new public videos are published. */
 function videoSchema(v: {
   id: string;
   title: string;
   description: string;
   uploadDate: string;
-  duration: string;
+  duration?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -103,7 +55,7 @@ function videoSchema(v: {
     description: v.description,
     thumbnailUrl: [`https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`],
     uploadDate: v.uploadDate,
-    duration: v.duration,
+    ...(v.duration ? { duration: v.duration } : {}),
     embedUrl: `https://www.youtube.com/embed/${v.id}`,
     url: `${SITE_URL}/videos`,
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -165,7 +117,9 @@ export default async function VideosPage() {
       }),
     ),
   ]);
-  const roleVideos = [...youtubeVideos, ...ARCHIVE_YOUTUBE_VIDEOS];
+  // The server feed returns the latest twelve public uploads, newest first.
+  // No video links or publication dates need to be maintained here.
+  const roleVideos = youtubeVideos;
 
   return (
     <main>
@@ -204,19 +158,33 @@ export default async function VideosPage() {
 
           <div className="mt-16">
             <h2 className="mono-label text-ink-300">{"//"} Role walk-throughs</h2>
+            {roleVideos.length > 0 ? (
             <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
               {roleVideos.map((v) => (
                 <figure key={v.id}>
                   <div className="relative aspect-video overflow-hidden border border-white/10 bg-navy-950">
-                    <YouTubeFacade videoId={v.id} title={v.title} />
+                    <YouTubeFacade videoId={v.id} title={v.title} thumbnailUrl={v.thumbnailUrl} />
                   </div>
                   <figcaption className="mt-3">
                     <p className="text-sm font-semibold leading-snug text-white">{v.title}</p>
+                    <a
+                      href={v.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mono-label mt-2 inline-flex text-[10px] text-amber-400 hover:text-amber-300"
+                    >
+                      Watch on YouTube {"→"}
+                    </a>
                     <p className="mt-1 text-xs text-ink-300">YouTube · Metro Associates</p>
                   </figcaption>
                 </figure>
               ))}
             </div>
+            ) : (
+              <p className="mt-6 max-w-xl text-sm leading-7 text-ink-300">
+                Our latest videos are temporarily unavailable. Please visit the Metro Associates YouTube channel directly.
+              </p>
+            )}
           </div>
 
           <h2 className="mono-label mt-16 text-ink-300">{"//"} Short clips on TikTok</h2>

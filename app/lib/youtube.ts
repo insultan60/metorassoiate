@@ -1,21 +1,16 @@
 /**
  * Public YouTube uploads used on /videos.
  *
- * The key is intentionally server-only: do not prefix it with NEXT_PUBLIC.
- * It only reads public data, but keeping it on the server lets us restrict it
- * to this deployment in Google Cloud and keeps it out of page source.
+ * Metricool publishes the videos to YouTube. The website then reads YouTube's
+ * public Atom feed on the server; it never needs a Metricool, Google, or
+ * YouTube API credential and never uploads anything back to YouTube.
  */
-const YOUTUBE_DATA_API_KEY = process.env.YOUTUBE_DATA_API_KEY?.trim();
-
-/** Metro Associates' public channel, resolved from @metropolitanassociatesllc9517. */
 const YOUTUBE_CHANNEL_ID = "UCeyW4LXM2DU0DEttQ5BOiqA";
+export const YOUTUBE_CHANNEL_URL = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
+export const YOUTUBE_CHANNEL_FEED_URL =
+  `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
 
-/** Do not surface the channel's historical uploads on the website. */
-export const YOUTUBE_AUTOMATION_START = "2026-11-22T00:00:00.000Z";
-
-/** Videos marked #shorts on YouTube are intentionally not shown on the site. */
-const SHORTS_TAG = /(^|\s)#shorts\b/i;
-
+const MAX_VIDEOS = 12;
 const REVALIDATE_SECONDS = 60 * 60;
 
 export type YouTubeVideo = {
@@ -24,106 +19,103 @@ export type YouTubeVideo = {
   description: string;
   thumbnailUrl: string;
   uploadDate: string;
-  duration: string;
+  watchUrl: string;
 };
 
-type YouTubeChannelResponse = {
-  items?: Array<{ contentDetails?: { relatedPlaylists?: { uploads?: string } } }>;
-};
+/* A warm server can fall back immediately if a newly-expired feed is down.
+   On the hosting platform, Next's persistent Data Cache is the durable copy:
+   after a successful fetch it serves the last saved response while a later
+   hourly revalidation is retried. */
+let lastSuccessfulVideos: YouTubeVideo[] = [];
 
-type YouTubePlaylistResponse = {
-  items?: Array<{
-    contentDetails?: { videoId?: string; videoPublishedAt?: string };
-  }>;
-};
+function decodeXml(value: string): string {
+  return value
+    .replace(/^<!\[CDATA\[([\s\S]*)\]\]>$/i, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(x[\da-f]+|\d+);/gi, (_, code: string) => {
+      const number = code.toLowerCase().startsWith("x")
+        ? Number.parseInt(code.slice(1), 16)
+        : Number.parseInt(code, 10);
+      return Number.isFinite(number) ? String.fromCodePoint(number) : "";
+    })
+    .replace(/<[^>]*>/g, "")
+    .trim();
+}
 
-type YouTubeVideosResponse = {
-  items?: Array<{
-    id?: string;
-    snippet?: {
-      title?: string;
-      description?: string;
-      publishedAt?: string;
-      thumbnails?: Record<string, { url?: string }>;
-    };
-    contentDetails?: { duration?: string };
-    status?: { privacyStatus?: string };
-  }>;
-};
+function tagValue(xml: string, tag: string): string | null {
+  const match = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i"));
+  return match ? decodeXml(match[1]) : null;
+}
 
-async function youtubeFetch<T>(path: string): Promise<T | null> {
-  if (!YOUTUBE_DATA_API_KEY) return null;
+function attribute(tag: string, name: string): string | null {
+  const match = tag.match(new RegExp(`\\b${name}=["']([^"']*)["']`, "i"));
+  return match ? decodeXml(match[1]) : null;
+}
 
+function watchUrlFrom(entry: string, videoId: string): string {
+  const links = entry.match(/<link\b[^>]*\/?\s*>/gi) ?? [];
+  const alternate = links.find((link) => attribute(link, "rel") === "alternate");
+  return (alternate && attribute(alternate, "href")) ?? `https://www.youtube.com/watch?v=${videoId}`;
+}
+
+function parsePublicFeed(xml: string): YouTubeVideo[] {
+  const byId = new Map<string, YouTubeVideo>();
+
+  for (const match of xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)) {
+    const entry = match[1];
+    const videoId = tagValue(entry, "yt:videoId")
+      ?? tagValue(entry, "id")?.replace(/^yt:video:/, "");
+    const title = tagValue(entry, "title");
+    const uploadDate = tagValue(entry, "published");
+
+    if (!videoId || !title || !uploadDate || Number.isNaN(Date.parse(uploadDate))) continue;
+
+    const thumbnails = entry.match(/<media:thumbnail\b[^>]*\/?\s*>/gi) ?? [];
+    const thumbnailUrl = (thumbnails[0] && attribute(thumbnails[0], "url"))
+      ?? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+    const description = tagValue(entry, "media:description")
+      ?? `Watch ${title} from Metro Associates.`;
+
+    // Refreshes and title edits update this one record; duplicate cards cannot
+    // be created because the public YouTube video ID is the key.
+    byId.set(videoId, {
+      id: videoId,
+      title,
+      description,
+      thumbnailUrl,
+      uploadDate,
+      watchUrl: watchUrlFrom(entry, videoId),
+    });
+  }
+
+  return [...byId.values()]
+    .sort((a, b) => Date.parse(b.uploadDate) - Date.parse(a.uploadDate))
+    .slice(0, MAX_VIDEOS);
+}
+
+/** Latest twelve public uploads, read server-side and cached for one hour. */
+export async function listRecentYouTubeVideos(): Promise<YouTubeVideo[]> {
   try {
-    const response = await fetch(`https://www.googleapis.com/youtube/v3/${path}`, {
+    const response = await fetch(YOUTUBE_CHANNEL_FEED_URL, {
       next: { revalidate: REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return null;
-    return (await response.json()) as T;
-  } catch {
-    return null;
+
+    if (!response.ok) {
+      console.error(`YouTube feed request failed: ${response.status} ${response.statusText}`);
+      return lastSuccessfulVideos;
+    }
+
+    const videos = parsePublicFeed(await response.text());
+    lastSuccessfulVideos = videos;
+    return videos;
+  } catch (error) {
+    // Hosting logs retain the reason without exposing credentials to visitors.
+    console.error("YouTube feed request failed", error);
+    return lastSuccessfulVideos;
   }
-}
-
-/**
- * Returns the latest public, non-historical uploads. This deliberately
- * uses the channel's uploads playlist instead of search so the result follows
- * upload order and is not affected by YouTube search-index delays.
- */
-export async function listRecentYouTubeVideos(): Promise<YouTubeVideo[]> {
-  if (!YOUTUBE_DATA_API_KEY) return [];
-
-  const channel = await youtubeFetch<YouTubeChannelResponse>(
-    `channels?part=contentDetails&id=${YOUTUBE_CHANNEL_ID}&key=${encodeURIComponent(YOUTUBE_DATA_API_KEY)}`,
-  );
-  const uploadsPlaylistId = channel?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
-  if (!uploadsPlaylistId) return [];
-
-  const playlist = await youtubeFetch<YouTubePlaylistResponse>(
-    `playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=50&key=${encodeURIComponent(YOUTUBE_DATA_API_KEY)}`,
-  );
-  const candidateIds = (playlist?.items ?? [])
-    .filter((item) => {
-      const publishedAt = item.contentDetails?.videoPublishedAt;
-      return publishedAt && new Date(publishedAt) >= new Date(YOUTUBE_AUTOMATION_START);
-    })
-    .map((item) => item.contentDetails?.videoId)
-    .filter((id): id is string => Boolean(id));
-
-  if (candidateIds.length === 0) return [];
-
-  const videos = await youtubeFetch<YouTubeVideosResponse>(
-    `videos?part=snippet,contentDetails,status&id=${candidateIds.join(",")}&key=${encodeURIComponent(YOUTUBE_DATA_API_KEY)}`,
-  );
-
-  return (videos?.items ?? [])
-    .filter((video) => {
-      const publishedAt = video.snippet?.publishedAt;
-      const duration = video.contentDetails?.duration;
-      return (
-        video.id &&
-        video.status?.privacyStatus === "public" &&
-        publishedAt &&
-        new Date(publishedAt) >= new Date(YOUTUBE_AUTOMATION_START) &&
-        duration &&
-        !SHORTS_TAG.test(`${video.snippet?.title ?? ""}\n${video.snippet?.description ?? ""}`)
-      );
-    })
-    .map((video) => {
-      const thumbnail = video.snippet?.thumbnails?.maxres?.url
-        ?? video.snippet?.thumbnails?.standard?.url
-        ?? video.snippet?.thumbnails?.high?.url
-        ?? video.snippet?.thumbnails?.medium?.url
-        ?? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
-      return {
-        id: video.id!,
-        title: video.snippet?.title?.trim() || "Metro Associates video",
-        description: video.snippet?.description?.trim() || "Watch this video from Metro Associates.",
-        thumbnailUrl: thumbnail,
-        uploadDate: video.snippet!.publishedAt!,
-        duration: video.contentDetails!.duration!,
-      };
-    })
-    .sort((a, b) => Date.parse(b.uploadDate) - Date.parse(a.uploadDate));
 }
