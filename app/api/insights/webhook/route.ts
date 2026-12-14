@@ -8,15 +8,13 @@
 //   POST   /api/insights/webhook          publish (same slug = update)
 //   DELETE /api/insights/webhook?slug=…   remove an article
 //
-// Storage is a placeholder for now (see app/lib/insights.ts): test requests
-// work fully; live publishes return 503 until the database is connected.
+// Saves to FreeHostia MySQL via app/lib/db.ts. Test mode works without saving.
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { realEnvValue } from "../../../lib/site";
 import {
   INSIGHTS_PATH,
-  StorageNotConfiguredError,
   articleUrl,
   deleteArticle,
   saveArticle,
@@ -120,7 +118,6 @@ export async function POST(request: Request) {
       created ? 201 : 200,
     );
   } catch (err) {
-    if (err instanceof StorageNotConfiguredError) return fail(503, "storage-not-configured");
     console.error("[insights webhook] save failed", err);
     return fail(500, "server-error");
   }
@@ -139,7 +136,6 @@ export async function DELETE(request: Request) {
     refreshPages(slug);
     return ok({ status: "deleted", slug });
   } catch (err) {
-    if (err instanceof StorageNotConfiguredError) return fail(503, "storage-not-configured");
     console.error("[insights webhook] delete failed", err);
     return fail(500, "server-error");
   }
