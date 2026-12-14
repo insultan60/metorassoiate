@@ -22,6 +22,7 @@ const NAV_LINKS = [
   { label: "Why Us", href: "/why-us", external: false },
   { label: "Meet Our Team", href: "/meet-our-team", external: false },
   { label: "Videos", href: "/videos", external: false },
+  { label: "Industry Insights", href: "/insights", external: false },
   { label: "Careers/Jobs", href: "/careers", external: false },
   { label: "Apply", href: APPLY_URL, external: true },
 ];
