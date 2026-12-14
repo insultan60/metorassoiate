@@ -50,12 +50,22 @@ export function getPool(): mysql.Pool {
 
 export async function query<T>(sql: string, values?: unknown[]): Promise<T[]> {
   const pool = getPool();
-  const [rows] = await pool.query(sql, values);
-  return rows as T[];
+  const conn = await pool.getConnection();
+  try {
+    const result: any = await (conn as any).query(sql, (values || []) as any);
+    return result[0];
+  } finally {
+    conn.release();
+  }
 }
 
 export async function execute(sql: string, values?: unknown[]): Promise<{ affectedRows: number }> {
   const pool = getPool();
-  const [result] = await pool.execute(sql, values);
-  return result as mysql.OkPacket;
+  const conn = await pool.getConnection();
+  try {
+    const result: any = await conn.execute(sql, (values || []) as any);
+    return { affectedRows: result[0].affectedRows ?? 0 };
+  } finally {
+    conn.release();
+  }
 }
