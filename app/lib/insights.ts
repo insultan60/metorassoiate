@@ -170,7 +170,7 @@ export function validateArticle(body: unknown): ValidationResult {
 }
 
 // ---------------------------------------------------------------------------
-// Storage — placeholder until the database is added.
+// Storage — MySQL integration
 // ---------------------------------------------------------------------------
 
 export type Article = ArticleInput & {
@@ -178,31 +178,89 @@ export type Article = ArticleInput & {
   updatedAt: string; // ISO date
 };
 
-/** All published articles, newest first. Empty until storage exists. */
+/** All published articles, newest first. */
 export async function listArticles(): Promise<Article[]> {
-  return [];
+  const { query } = await import("./db");
+  try {
+    const rows = await query<any>(
+      `SELECT title, slug, content, excerpt, image_url, category, created_at, updated_at
+       FROM articles ORDER BY created_at DESC`,
+    );
+    return rows.map((r) => ({
+      title: r.title,
+      slug: r.slug,
+      content: r.content,
+      excerpt: r.excerpt,
+      imageUrl: r.image_url,
+      category: r.category,
+      publishedAt: new Date(r.created_at).toISOString(),
+      updatedAt: new Date(r.updated_at).toISOString(),
+    }));
+  } catch {
+    return [];
+  }
 }
 
-/** One article by slug, or null. Always null until storage exists. */
+/** One article by slug, or null. */
 export async function getArticle(slug: string): Promise<Article | null> {
-  void slug;
-  return null;
-}
-
-export class StorageNotConfiguredError extends Error {
-  constructor() {
-    super("Insights storage is not configured yet.");
+  const { query } = await import("./db");
+  try {
+    const rows = await query<any>(
+      `SELECT title, slug, content, excerpt, image_url, category, created_at, updated_at
+       FROM articles WHERE slug = ? LIMIT 1`,
+      [slug],
+    );
+    if (rows.length === 0) return null;
+    const r = rows[0];
+    return {
+      title: r.title,
+      slug: r.slug,
+      content: r.content,
+      excerpt: r.excerpt,
+      imageUrl: r.image_url,
+      category: r.category,
+      publishedAt: new Date(r.created_at).toISOString(),
+      updatedAt: new Date(r.updated_at).toISOString(),
+    };
+  } catch {
+    return null;
   }
 }
 
 /** Insert or update (same slug = update). Returns whether it was new. */
 export async function saveArticle(article: ArticleInput): Promise<{ created: boolean }> {
-  void article;
-  throw new StorageNotConfiguredError();
+  const { execute } = await import("./db");
+  try {
+    const existing = await getArticle(article.slug);
+    const now = new Date().toISOString();
+
+    if (existing) {
+      await execute(
+        `UPDATE articles SET title = ?, content = ?, excerpt = ?, image_url = ?, category = ?, updated_at = ? WHERE slug = ?`,
+        [article.title, article.content, article.excerpt, article.imageUrl, article.category, now, article.slug],
+      );
+      return { created: false };
+    } else {
+      await execute(
+        `INSERT INTO articles (title, slug, content, excerpt, image_url, category, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [article.title, article.slug, article.content, article.excerpt, article.imageUrl, article.category, now, now],
+      );
+      return { created: true };
+    }
+  } catch (err) {
+    console.error("[insights] saveArticle failed:", err);
+    throw err;
+  }
 }
 
 /** Returns whether an article with this slug existed. */
 export async function deleteArticle(slug: string): Promise<boolean> {
-  void slug;
-  throw new StorageNotConfiguredError();
+  const { execute } = await import("./db");
+  try {
+    const result = await execute(`DELETE FROM articles WHERE slug = ?`, [slug]);
+    return (result as any).affectedRows > 0;
+  } catch (err) {
+    console.error("[insights] deleteArticle failed:", err);
+    throw err;
+  }
 }

@@ -58,6 +58,8 @@ const routes: Array<{
   // TikTok job-ad clips. Indexable and linked, but it was missing from this
   // list, so the only way Google could find it was by following a link.
   { path: "/videos", changeFrequency: "weekly", priority: 0.6 },
+  // Industry Insights articles published by the Metro PC Poster Tool
+  { path: "/insights", changeFrequency: "weekly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
   /* The umbrella hub. Priority above a discipline hub because it is the only
      page carrying the program-level vocabulary ("infrastructure recruiter",
