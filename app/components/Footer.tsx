@@ -13,6 +13,7 @@ const NAV = [
   { label: "Salary Guide", href: "/index_themall_awards", external: false },
   { label: "Client Awards", href: "/engineering-awards", external: false },
   { label: "FAQ", href: "/faq", external: false },
+  { label: "Industry Insights", href: "/insights", external: false },
   { label: "Careers", href: "/careers", external: false },
   { label: "Apply Jobs", href: APPLY_URL, external: true },
 ];
