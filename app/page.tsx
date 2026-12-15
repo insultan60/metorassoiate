@@ -7,6 +7,7 @@ import HomeFaqs from "./components/HomeFaqs";
 import Programs from "./components/Programs";
 import WhyUs from "./components/WhyUs";
 import CaseStudies from "./components/CaseStudies";
+import BrandVideo from "./components/BrandVideo";
 import Team from "./components/Team";
 import Jobs from "./components/Jobs";
 import Locations from "./components/Locations";
@@ -77,6 +78,7 @@ export default function Home() {
       <Disciplines />
       <Programs />
       <WhyUs />
+      <BrandVideo />
       <CaseStudies />
       <Team />
       <Jobs />
