@@ -9,6 +9,7 @@ import { CEI_CITIES } from "./lib/ceiInspection";
 import { MUNICIPAL_CITIES } from "./lib/municipalEngineering";
 import { AWARD_PROGRAMS } from "./lib/awards";
 import { FAQ_GROUPS } from "./lib/hubFaqs";
+import { INSIGHTS_PATH, listArticles } from "./lib/insights";
 
 /**
  * Static list of indexable routes. Update this when adding public pages.
@@ -116,9 +117,13 @@ const routes: Array<{
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+/* The webhook revalidates /sitemap.xml whenever an article is published,
+   updated or deleted; this is only the fallback refresh. */
+export const revalidate = 86400;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  return routes.map(({ path, changeFrequency, priority }) => ({
+  const pages: MetadataRoute.Sitemap = routes.map(({ path, changeFrequency, priority }) => ({
     /* The home route is "/", which would emit SITE_URL with a trailing
        slash, while app/page.tsx's `canonical: "/"` resolves to SITE_URL
        without one. The two are the same URL to a crawler, but a sitemap
@@ -130,4 +135,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency,
     priority,
   }));
+
+  /* Industry Insights articles, read from the database. listArticles never
+     throws: if the database is unreachable the sitemap still serves every
+     other page, just without the articles. */
+  const articles = await listArticles();
+  const articlePages: MetadataRoute.Sitemap = articles.map((a) => ({
+    url: `${SITE_URL}${INSIGHTS_PATH}/${a.slug}`,
+    lastModified: new Date(a.updatedAt),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...pages, ...articlePages];
 }

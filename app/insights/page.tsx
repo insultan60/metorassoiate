@@ -28,6 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/* Used when the Poster Tool sends no image_url. */
+// Uncomment together with the card image block below.
+// const FALLBACK_IMAGE = "/bridge-dusk.jpeg";
+
 const dateFmt = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
@@ -83,9 +87,12 @@ export default async function InsightsPage() {
                     href={`${INSIGHTS_PATH}/${a.slug}`}
                     className="group flex h-full flex-col overflow-hidden border border-white/10 bg-navy-950/60 transition-colors hover:border-amber-500/50"
                   >
+                    {/* Card images hidden for now. To show them again, uncomment
+                        this block and put back the two
+                        "eslint-disable-next-line @next/next/no-img-element"
+                        comments above each <img>.
                     {a.imageUrl ? (
                       <div className="relative aspect-video overflow-hidden bg-navy-900">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={a.imageUrl}
                           alt=""
@@ -94,8 +101,20 @@ export default async function InsightsPage() {
                         />
                       </div>
                     ) : (
-                      <div className="aspect-video bg-navy-900 blueprint-shade" aria-hidden />
+                      <div className="relative aspect-video overflow-hidden bg-navy-900" aria-hidden>
+                        <img
+                          src={FALLBACK_IMAGE}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-linear-to-t from-navy-950/90 via-navy-950/40 to-navy-950/10" />
+                        <p className="mono-label absolute bottom-4 left-5 text-[10px] text-amber-400">
+                          {"//"} {a.category ?? "Industry insight"}
+                        </p>
+                      </div>
                     )}
+                    */}
                     <div className="flex flex-1 flex-col p-6">
                       <p className="mono-label text-[10px] text-amber-400">
                         {a.category ?? "Insight"}

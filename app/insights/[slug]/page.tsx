@@ -129,6 +129,7 @@ export default async function InsightArticlePage({
 
         <section className="border-t border-navy-950/10 bg-paper py-16 sm:py-20">
           <div className="container-x">
+            {/* Article image hidden for now. To show it again, uncomment:
             {article.imageUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -137,6 +138,7 @@ export default async function InsightArticlePage({
                 className="mb-12 aspect-video w-full max-w-3xl border border-navy-950/10 object-cover"
               />
             )}
+            */}
 
             {/* Sanitised on the way in by the webhook (lib/insights). */}
             <div
