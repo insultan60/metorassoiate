@@ -53,7 +53,7 @@ export default function Navbar() {
           : "border-b border-transparent bg-transparent"
       }`}
     >
-      <nav className="container-x flex h-18 items-center justify-between py-3.5">
+      <nav className="container-x flex h-18 items-center justify-between gap-4 py-3.5">
         <Link href="/" aria-label="Metro Associates home" className="shrink-0">
           <Logo />
         </Link>
@@ -61,11 +61,11 @@ export default function Navbar() {
         <ul className="hidden items-center gap-0.5 xl:flex">
           {NAV_LINKS.map((link) => {
             const cls =
-              "group relative rounded px-3.5 py-2 text-sm font-medium text-ink-300 transition-colors hover:text-white";
+              "group relative rounded px-3.5 py-2 text-sm font-medium whitespace-nowrap 2xl:px-3 text-ink-300 transition-colors hover:text-white";
             const inner = (
               <>
                 {link.label}
-                <span className="absolute inset-x-3.5 -bottom-0.5 h-px origin-left scale-x-0 bg-amber-500 transition-transform duration-300 group-hover:scale-x-100" />
+                <span className="absolute inset-x-3.5 2xl:inset-x-3 -bottom-0.5 h-px origin-left scale-x-0 bg-amber-500 transition-transform duration-300 group-hover:scale-x-100" />
               </>
             );
             return (
@@ -84,11 +84,11 @@ export default function Navbar() {
           })}
         </ul>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <span className="mono-label hidden text-ink-400 2xl:inline">+1 312-500-1878</span>
+        <div className="ml-auto hidden shrink-0 items-center gap-3 lg:flex xl:ml-0">
+          <span className="mono-label hidden whitespace-nowrap border-l border-white/15 pl-4 text-ink-400 2xl:inline">+1 312-500-1878</span>
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2 bg-amber-500 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-navy-950 transition-colors hover:bg-amber-400"
+            className="group inline-flex items-center gap-2 whitespace-nowrap bg-amber-500 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-navy-950 transition-colors hover:bg-amber-400"
           >
             Contact With Us
             <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
