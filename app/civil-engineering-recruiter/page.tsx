@@ -5,6 +5,7 @@ import { OpenRoles } from "../components/OpenRoles";
 import { listJobs } from "../lib/jobs";
 import { jobsForHub } from "../lib/jobRouting";
 import ServiceModels from "../components/ServiceModels";
+import MarketData from "../components/MarketData";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -307,6 +308,27 @@ export default async function NationalRecruiterPage() {
           </div>
         </div>
       </section>
+
+      {/* Hiring market, sourced */}
+      <MarketData
+        eyebrow="The civil engineering hiring market"
+        title="Civil engineering hiring, by the numbers"
+        stats={[
+          { value: "$100,840", label: "Median annual pay for US civil engineers (May 2025)" },
+          { value: "380,600", label: "Civil engineers employed in the US (2025)" },
+          { value: "6%", label: "Projected job growth, 2025–35, faster than the average for all jobs" },
+          { value: "22,700", label: "Civil engineering openings expected each year, on average, through 2035" },
+        ]}
+        paragraphs={[
+          "Much of the demand is publicly funded. The Infrastructure Investment and Jobs Act provided $550 billion in new federal investment in roads, bridges, transit and water systems over fiscal years 2022 to 2026, and every one of those projects needs licensed engineers to design it and inspectors to see it built.",
+          "Pay varies widely within the same title. The lowest-paid 10% of civil engineers earned under $68,240 in May 2025 and the highest-paid 10% over $163,220. Licensure, sector and location move an offer more than the job title does, which is why we price every search against the role's state and program rather than a national average.",
+          "Against that market, our searches typically run two to four weeks from kickoff to signed offer.",
+        ]}
+        sources={[
+          { name: "BLS Occupational Outlook Handbook: Civil Engineers", href: "https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm" },
+          { name: "FHWA: Infrastructure Investment and Jobs Act", href: "https://www.environment.fhwa.dot.gov/legislation/authorizations/IIJA.aspx" },
+        ]}
+      />
 
       {/* Skills */}
       <section className="relative border-t border-navy-950/10 bg-paper py-24 sm:py-28">

@@ -6,6 +6,7 @@ import { DISCIPLINES } from "../lib/disciplines";
 import { listJobs } from "../lib/jobs";
 import { jobsForHub } from "../lib/jobRouting";
 import ServiceModels from "../components/ServiceModels";
+import MarketData from "../components/MarketData";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -269,6 +270,29 @@ export default async function MepNationalRecruiterPage() {
           </div>
         </div>
       </section>
+
+      {/* Hiring market, sourced */}
+      <MarketData
+        tone="paper"
+        eyebrow="The MEP engineering hiring market"
+        title="MEP engineering hiring, by the numbers"
+        stats={[
+          { value: "$104,110", label: "Median annual pay for US mechanical engineers (May 2025)" },
+          { value: "$120,630", label: "Median annual pay for US electrical engineers (May 2025)" },
+          { value: "11%", label: "Projected job growth for mechanical engineers, 2025–35, much faster than average" },
+          { value: "8%", label: "Projected job growth for electrical and electronics engineers, 2025–35" },
+        ]}
+        paragraphs={[
+          "Both halves of MEP are growing faster than the workforce as a whole. Building electrification, tighter energy codes and the mission-critical sector are adding mechanical and electrical design work faster than new engineers are being licensed.",
+          "Data centers are the clearest example. US data center construction spending passed a $100 billion annual rate in late 2026, according to Census Bureau construction spending data, and each of those facilities needs power, cooling and controls engineers who have done mission-critical work before.",
+          "Pay spreads widely. Mechanical engineers in the lowest 10% earned under $73,990 in May 2025 and the highest 10% over $164,340, and a PE with commissioning or data center experience sits at the top of that range. We price each search against the role's sector and state rather than a national average.",
+        ]}
+        sources={[
+          { name: "BLS: Mechanical Engineers", href: "https://www.bls.gov/ooh/architecture-and-engineering/mechanical-engineers.htm" },
+          { name: "BLS: Electrical and Electronics Engineers", href: "https://www.bls.gov/ooh/architecture-and-engineering/electrical-and-electronics-engineers.htm" },
+          { name: "Bloomberg Government on Census construction spending", href: "https://news.bgov.com/construction-labor/us-construction-spending-on-data-centers-eclipses-100-billion" },
+        ]}
+      />
 
       {/* Skills */}
       <section className="relative border-t border-navy-950/10 blueprint-light py-24 sm:py-28">
