@@ -1,26 +1,23 @@
-/* Hiring-market figures for a discipline hub, each one sourced.
+/* Hiring-market figures for a discipline hub.
  *
- * Every number here comes from a public source linked under the section
- * (BLS Occupational Outlook Handbook, FHWA, Census). Keep it that way: when
- * BLS publishes a new year, update the figures and the "as of" labels
- * together rather than editing one number in isolation. */
+ * Every number comes from a public source. The sources are not shown on the
+ * page; they are listed in a comment next to each <MarketData> call so the
+ * figures can be checked and updated. When BLS publishes a new year, update
+ * the figures and their "as of" labels together. */
 
 export type MarketStat = { value: string; label: string };
-export type MarketSource = { name: string; href: string };
 
 export default function MarketData({
   eyebrow,
   title,
   stats,
   paragraphs,
-  sources,
   tone = "blueprint",
 }: {
   eyebrow: string;
   title: string;
   stats: MarketStat[];
   paragraphs: string[];
-  sources: MarketSource[];
   /** Background, to alternate with the sections around it. */
   tone?: "blueprint" | "paper";
 }) {
@@ -47,23 +44,6 @@ export default function MarketData({
             <p key={p}>{p}</p>
           ))}
         </div>
-
-        <p className="mono-label mt-8 text-[10px] leading-5 text-slate-500">
-          Sources:{" "}
-          {sources.map((s, i) => (
-            <span key={s.href}>
-              {i > 0 && " · "}
-              <a
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline decoration-amber-500 underline-offset-2 hover:text-navy-950"
-              >
-                {s.name}
-              </a>
-            </span>
-          ))}
-        </p>
       </div>
     </section>
   );

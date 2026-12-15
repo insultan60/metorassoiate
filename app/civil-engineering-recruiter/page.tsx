@@ -324,11 +324,12 @@ export default async function NationalRecruiterPage() {
           "Pay varies widely within the same title. The lowest-paid 10% of civil engineers earned under $68,240 in May 2025 and the highest-paid 10% over $163,220. Licensure, sector and location move an offer more than the job title does, which is why we price every search against the role's state and program rather than a national average.",
           "Against that market, our searches typically run two to four weeks from kickoff to signed offer.",
         ]}
-        sources={[
-          { name: "BLS Occupational Outlook Handbook: Civil Engineers", href: "https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm" },
-          { name: "FHWA: Infrastructure Investment and Jobs Act", href: "https://www.environment.fhwa.dot.gov/legislation/authorizations/IIJA.aspx" },
-        ]}
       />
+      {/* Sources for the figures above (not shown on the page):
+          BLS Occupational Outlook Handbook, Civil Engineers:
+            https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm
+          FHWA, Infrastructure Investment and Jobs Act:
+            https://www.environment.fhwa.dot.gov/legislation/authorizations/IIJA.aspx */}
 
       {/* Skills */}
       <section className="relative border-t border-navy-950/10 bg-paper py-24 sm:py-28">

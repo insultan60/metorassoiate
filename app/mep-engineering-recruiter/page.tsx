@@ -287,12 +287,14 @@ export default async function MepNationalRecruiterPage() {
           "Data centers are the clearest example. US data center construction spending passed a $100 billion annual rate in late 2026, according to Census Bureau construction spending data, and each of those facilities needs power, cooling and controls engineers who have done mission-critical work before.",
           "Pay spreads widely. Mechanical engineers in the lowest 10% earned under $73,990 in May 2025 and the highest 10% over $164,340, and a PE with commissioning or data center experience sits at the top of that range. We price each search against the role's sector and state rather than a national average.",
         ]}
-        sources={[
-          { name: "BLS: Mechanical Engineers", href: "https://www.bls.gov/ooh/architecture-and-engineering/mechanical-engineers.htm" },
-          { name: "BLS: Electrical and Electronics Engineers", href: "https://www.bls.gov/ooh/architecture-and-engineering/electrical-and-electronics-engineers.htm" },
-          { name: "Bloomberg Government on Census construction spending", href: "https://news.bgov.com/construction-labor/us-construction-spending-on-data-centers-eclipses-100-billion" },
-        ]}
       />
+      {/* Sources for the figures above (not shown on the page):
+          BLS, Mechanical Engineers:
+            https://www.bls.gov/ooh/architecture-and-engineering/mechanical-engineers.htm
+          BLS, Electrical and Electronics Engineers:
+            https://www.bls.gov/ooh/architecture-and-engineering/electrical-and-electronics-engineers.htm
+          Bloomberg Government on Census data center construction spending:
+            https://news.bgov.com/construction-labor/us-construction-spending-on-data-centers-eclipses-100-billion */}
 
       {/* Skills */}
       <section className="relative border-t border-navy-950/10 blueprint-light py-24 sm:py-28">
