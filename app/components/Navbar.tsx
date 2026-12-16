@@ -137,7 +137,7 @@ export default function Navbar() {
         <p className="container-x flex items-center justify-center gap-2 py-1.5 text-center text-[11px] font-bold leading-tight text-navy-950 sm:text-xs">
           <span>Always 100% Free for Job Seekers</span>
           <span className="hidden text-navy-950/60 sm:inline">
-            {"·"} Engineering, architecture and construction careers
+            {"·"} Engineering, Architecture and Construction Careers
           </span>
         </p>
       </Link>
