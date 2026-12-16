@@ -67,16 +67,22 @@ export const TEAM: Member[] = [
   {
     name: "Lisa V.",
     role: "Recruiter",
+    photo: "/team/lisa.webp",
     linkedin: PATRICK_LINKEDIN,
+    objectPos: "object-top",
   },
   {
     name: "Steff C.",
     role: "Recruiter",
+    photo: "/team/steff.webp",
     linkedin: PATRICK_LINKEDIN,
+    objectPos: "object-top",
   },
   {
     name: "Robert G.",
     role: "Recruiter",
+    photo: "/team/robert.webp",
     linkedin: PATRICK_LINKEDIN,
+    objectPos: "object-top",
   },
 ];
