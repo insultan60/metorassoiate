@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import ChatWidget from "./components/ChatWidget";
 import { JsonLd } from "./components/JsonLd";
 import { organizationSchema, websiteSchema } from "./lib/seo";
 import { SITE_URL } from "./lib/site";
@@ -112,7 +111,6 @@ export default function RootLayout({
         {children}
         <Footer />
         <JsonLd data={[organizationSchema(), websiteSchema(), jsonLd]} />
-        <ChatWidget />
       </body>
     </html>
   );
