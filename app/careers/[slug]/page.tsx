@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HeaderBackdrop } from "../../components/HeaderBackdrop";
 import { JsonLd } from "../../components/JsonLd";
+import YouTubeFacade from "../../components/YouTubeFacade";
+import { videoForJob } from "../../lib/jobVideos";
 import { breadcrumbSchema, fitDescription, pickTitle } from "../../lib/seo";
 import { SITE_URL } from "../../lib/site";
 import { listJobs, getJob, jobExcerpt, employmentType, JOBS_DETAIL } from "../../lib/jobs";
@@ -98,6 +100,24 @@ export default async function JobPage({
   const desk = deskForJob(job.title);
   const market = marketForJob(desk, job.city, job.state);
 
+  /* The role's video, where it has one (see lib/jobVideos). The player is a
+     click-to-load facade, so the VideoObject below is what tells a crawler
+     there is a video here; `url` is this page, not /videos. */
+  const video = videoForJob(job.slug);
+  const videoSchema = video
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.title,
+        description: video.description,
+        thumbnailUrl: [`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`],
+        uploadDate: video.uploadDate,
+        embedUrl: `https://www.youtube.com/embed/${video.id}`,
+        url: `${SITE_URL}/careers/${job.slug}`,
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      }
+    : null;
+
   /* Republished rather than copied. The portal's own markup carries a
      postalCode field populated with the state name, which is not a postal
      code and would be invalid here, so it is dropped instead of passed on. */
@@ -151,6 +171,7 @@ export default async function JobPage({
             { name: "Careers", path: "/careers" },
             { name: job.title, path: `/careers/${job.slug}` },
           ]),
+          ...(videoSchema ? [videoSchema] : []),
         ]}
       />
 
@@ -165,34 +186,50 @@ export default async function JobPage({
             className="absolute inset-0 bg-linear-to-b from-navy-950/70 via-navy-950/85 to-navy-950"
             aria-hidden
           />
-          <div className="container-x relative">
-            <nav aria-label="Breadcrumb" className="mono-label text-[10px] text-white/45">
-              <Link href="/careers" className="hover:text-amber-400">
-                Jobs
-              </Link>
-              <span className="px-2 text-white/25">/</span>
-              <span className="text-white/70">{job.location || "Open role"}</span>
-            </nav>
+          {/* With a video the header splits in two on desktop, text left and
+              video right, so the header stays the height it was. On mobile it
+              stacks, video under the Apply button. Without one, the grid is a
+              single column and the header is unchanged. */}
+          <div
+            className={`container-x relative ${
+              video ? "grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14" : ""
+            }`}
+          >
+            <div>
+              <nav aria-label="Breadcrumb" className="mono-label text-[10px] text-white/45">
+                <Link href="/careers" className="hover:text-amber-400">
+                  Jobs
+                </Link>
+                <span className="px-2 text-white/25">/</span>
+                <span className="text-white/70">{job.location || "Open role"}</span>
+              </nav>
 
-            <h1 className="display mt-6 max-w-3xl text-4xl leading-[1.05] text-white sm:text-5xl">
-              {job.title}
-            </h1>
+              <h1 className="display mt-6 max-w-3xl text-4xl leading-[1.05] text-white sm:text-5xl">
+                {job.title}
+              </h1>
 
-            <div className="mono-label mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[10px] text-white/60">
-              {job.location && <span>{job.location}</span>}
-              {job.jobType && <span>{job.jobType}</span>}
-              {job.remoteType && <span>{job.remoteType}</span>}
-              {job.reference && <span>{`Ref ${job.reference}`}</span>}
+              <div className="mono-label mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[10px] text-white/60">
+                {job.location && <span>{job.location}</span>}
+                {job.jobType && <span>{job.jobType}</span>}
+                {job.remoteType && <span>{job.remoteType}</span>}
+                {job.reference && <span>{`Ref ${job.reference}`}</span>}
+              </div>
+
+              <a
+                href={job.applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-label mt-9 inline-flex items-center gap-2 border border-amber-500/50 px-6 py-3.5 text-[11px] text-amber-400 transition-colors hover:bg-amber-500 hover:text-navy-950"
+              >
+                {"Apply for this role →"}
+              </a>
             </div>
 
-            <a
-              href={job.applyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mono-label mt-9 inline-flex items-center gap-2 border border-amber-500/50 px-6 py-3.5 text-[11px] text-amber-400 transition-colors hover:bg-amber-500 hover:text-navy-950"
-            >
-              {"Apply for this role →"}
-            </a>
+            {video && (
+              <div className="relative aspect-video w-full overflow-hidden border border-white/10 bg-navy-950 shadow-2xl shadow-black/40">
+                <YouTubeFacade videoId={video.id} title={video.title} />
+              </div>
+            )}
           </div>
         </section>
 
