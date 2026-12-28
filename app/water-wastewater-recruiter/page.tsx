@@ -5,6 +5,7 @@ import { OpenRoles } from "../components/OpenRoles";
 import { listJobs } from "../lib/jobs";
 import { jobsForHub } from "../lib/jobRouting";
 import ServiceModels from "../components/ServiceModels";
+import MarketData from "../components/MarketData";
 import Link from "next/link";
 import {
   IconArrow, IconCheck, IconGlobe, IconShield, IconTarget, IconLayers,
@@ -375,6 +376,37 @@ export default async function WaterWastewaterRecruiterPage() {
           </div>
         </div>
       </section>
+
+      <MarketData
+        tone="paper"
+        eyebrow="The water and wastewater hiring market"
+        title="Water and wastewater hiring, by the numbers"
+        stats={[
+          { value: "$625B", label: "Drinking water infrastructure need over the next 20 years (EPA, 7th needs survey)" },
+          { value: "$630.1B", label: "Clean water infrastructure needs reported to EPA, including stormwater (2022 survey)" },
+          { value: "D+", label: "Grade for US wastewater infrastructure, ASCE 2025 Report Card" },
+          { value: "2,300", label: "Environmental engineer openings expected each year, on average, through 2035" },
+        ]}
+        paragraphs={[
+          "The backlog is measured, not guessed. EPA's most recent drinking water survey puts the need at $625 billion over the next 20 years, $107 billion of it for treatment and most of the rest for distribution pipe, and utilities reported a further $630.1 billion of clean water needs in the 2022 Clean Watersheds Needs Survey, $115.3 billion of it for stormwater. ASCE's 2025 Report Card grades drinking water a C-, wastewater a D+ and stormwater a D. Each of those projects has to be designed, permitted and built by engineers who know the treatment process and the state's permit rules.",
+          "The specialist pool is small. Environmental engineers, who design municipal and industrial water supply and wastewater treatment systems, number about 39,100 nationally; the Bureau of Labor Statistics projects 6% growth from 2025 to 2035 and only about 2,300 openings a year. Treatment plant operators show the same retirement pattern as inspectors: employment is projected to decline 6%, yet about 10,000 openings a year come up as experienced operators leave, which matters to the utilities and design firms that hire former operators for their process knowledge.",
+          "Pay reflects how few people have the experience. The median environmental engineer earned $107,110 in May 2025, with the lowest-paid 10% under $69,990 and the highest-paid 10% over $162,220. Treatment process experience, NPDES permitting and a PE in the project's state move an offer further than the job title does.",
+        ]}
+      />
+      {/* Sources for the figures above (not shown on the page):
+          EPA, 7th Drinking Water Infrastructure Needs Survey and Assessment (Sept 2023):
+            https://www.epa.gov/dwsrf/epas-7th-drinking-water-infrastructure-needs-survey-and-assessment
+          EPA, Clean Watersheds Needs Survey, 2022 results ("Total Reported Needs"):
+            https://www.epa.gov/cwns
+          ASCE 2025 Report Card for America's Infrastructure:
+            https://infrastructurereportcard.org/
+          BLS Occupational Outlook Handbook (May 2025 pay, 2025–35 projections):
+            https://www.bls.gov/ooh/architecture-and-engineering/environmental-engineers.htm
+            https://www.bls.gov/ooh/production/water-and-wastewater-treatment-plant-and-system-operators.htm
+          The $630.1B is labelled as reported needs with no period attached,
+          because EPA's page does not tie that total to the 20-year window.
+          Paper tone, placed between the two blueprint sections either side
+          of it, which were touching. */}
 
       {/* Cities directory */}
       <section className="relative border-t border-navy-950/10 blueprint-light py-24 sm:py-28">

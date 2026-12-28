@@ -5,6 +5,7 @@ import { OpenRoles } from "../components/OpenRoles";
 import { listJobs } from "../lib/jobs";
 import { jobsForHub } from "../lib/jobRouting";
 import ServiceModels from "../components/ServiceModels";
+import MarketData from "../components/MarketData";
 import Link from "next/link";
 import {
   IconArrow, IconCheck, IconGlobe, IconShield, IconTarget, IconLayers,
@@ -262,6 +263,36 @@ export default async function TransportationRecruiterPage() {
           </div>
         </div>
       </section>
+
+      <MarketData
+        eyebrow="The transportation hiring market"
+        title="Transportation engineering hiring, by the numbers"
+        stats={[
+          { value: "4.1M", label: "Miles of public roadway in the US (ASCE 2025 Report Card)" },
+          { value: "39%", label: "Share of major US roads in poor or mediocre condition (2023)" },
+          { value: "$684B", label: "Roadway funding gap over the next ten years, even at IIJA funding levels (ASCE 2025)" },
+          { value: "22,700", label: "Civil engineering openings a year through 2035, the category transportation engineers fall under" },
+        ]}
+        paragraphs={[
+          "The road network is improving, and the work is far from done. ASCE's 2025 Report Card grades US roads a D+, with 39% of major roads in poor or mediocre condition, down from 43% in 2020, after more than $591 billion from the Infrastructure Investment and Jobs Act since late 2021. Even if that funding level became the new baseline, ASCE puts the roadway funding gap at $684 billion over the next ten years. Bridges add their own programs: $27.5 billion for the Bridge Formula Program and $12.5 billion for the Bridge Investment Program over five years.",
+          "Transportation engineers are counted inside civil engineering, where the Bureau of Labor Statistics projects 6% growth from 2025 to 2035 and about 22,700 openings a year. The pool for any one DOT program is far smaller than that number suggests: the work calls for a PE in that state, fluency in that DOT's design manual and CADD standards, and often prequalification, so an engineer who is strong in one state is not automatically ready for the next.",
+          "That is why we screen against the owner first and the title second. A roadway, traffic or bridge engineer who has already delivered work for the DOT letting the contract shortens the ramp-up on day one, which is why it is the first thing we ask about in a brief.",
+        ]}
+      />
+      {/* Sources for the figures above (not shown on the page):
+          ASCE 2025 Report Card, Roads (D+, 4.1M miles, 39% poor or mediocre
+          per the 2023 pavement chart, $684B ten-year gap, $591B IIJA):
+            https://infrastructurereportcard.org/cat-item/roads-infrastructure/
+          ASCE 2025 Report Card, Bridges (Bridge Formula and Bridge Investment
+          Program amounts):
+            https://infrastructurereportcard.org/cat-item/bridges-infrastructure/
+          BLS Occupational Outlook Handbook, Civil Engineers (2025–35):
+            https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm
+          FHWA's own Highway Statistics would be the better source for road
+          mileage, but highways.dot.gov refused automated reads when this was
+          written, so ASCE's figure is used and attributed to ASCE.
+          Blueprint tone, placed between the two paper sections either side
+          of it (Expertise and ServiceModels), which were touching. */}
 
       <ServiceModels segment="transportation-recruiter" />
 

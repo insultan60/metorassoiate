@@ -5,6 +5,7 @@ import { OpenRoles } from "../components/OpenRoles";
 import { listJobs } from "../lib/jobs";
 import { jobsForHub } from "../lib/jobRouting";
 import ServiceModels from "../components/ServiceModels";
+import MarketData from "../components/MarketData";
 import Link from "next/link";
 import {
   IconArrow, IconCheck, IconGlobe, IconShield, IconTarget, IconLayers,
@@ -300,6 +301,39 @@ export default async function CeiInspectionRecruiterPage() {
           </div>
         </div>
       </section>
+
+      <MarketData
+        tone="paper"
+        eyebrow="The construction inspection hiring market"
+        title="Construction inspection hiring, by the numbers"
+        stats={[
+          { value: "624,939", label: "Highway bridges in the National Bridge Inventory (FHWA, 2026)" },
+          { value: "41,148", label: "Of those bridges rated in poor condition (FHWA, 2026)" },
+          { value: "14,800", label: "Construction and building inspector openings expected each year, on average, through 2035" },
+          { value: "6,100", label: "Civil engineering technician openings, the people who test materials on site, each year through 2035" },
+        ]}
+        paragraphs={[
+          "Inspection is not optional work. Every one of the 624,939 highway bridges in the National Bridge Inventory has to be inspected on a fixed schedule under federal standards, and the 41,148 rated poor in 2026 are the ones heading into repair and replacement contracts, each with a construction-phase inspection team of its own.",
+          "The shortage is about replacement, not growth. The Bureau of Labor Statistics projects construction and building inspector employment to stay flat from 2025 to 2035, yet about 14,800 openings a year as experienced inspectors retire or change careers. Civil engineering technicians, who collect and test materials and soil samples on site, add about 6,100 openings a year. The people leaving are the ones with the certifications and the owner approvals, which is what makes them hard to replace.",
+          "That is what construction staffing means on this desk: certified inspectors and office engineers for the length of a contract, and resident engineers and QA/QC leads hired permanently. Pay moves with the credential. The median construction and building inspector earned $74,690 in May 2025, with the lowest-paid 10% under $47,140 and the highest-paid 10% over $114,200, and NICET or ACI certification and a place on the owner's approved list are usually what separate the two.",
+        ]}
+      />
+      {/* Sources for the figures above (not shown on the page):
+          FHWA, Bridge Condition by Highway System, 2026 (All Bridges, totals):
+            https://www.fhwa.dot.gov/bridge/nbi/no10/condition26.cfm
+          FHWA, National Bridge Inspection Standards:
+            https://www.fhwa.dot.gov/bridge/nbis.cfm
+          BLS Occupational Outlook Handbook (May 2025 pay, 2025–35 projections):
+            https://www.bls.gov/ooh/construction-and-extraction/construction-and-building-inspectors.htm
+            https://www.bls.gov/ooh/architecture-and-engineering/civil-engineering-technicians.htm
+          The inspection interval is deliberately not stated: it could not be
+          confirmed from FHWA's own guidance when this was written.
+
+          "Construction staffing" is in the third paragraph on purpose. The
+          industry says CEI; buyers search for construction staffing, and
+          "construction staffing dc metro" is the largest city-level query in
+          Search Console. Paper tone, placed between the two blueprint
+          sections either side of it, which were touching. */}
 
       {/* Cities directory */}
       <section className="relative border-t border-navy-950/10 blueprint-light py-24 sm:py-28">

@@ -5,6 +5,7 @@ import { HeaderBackdrop } from "../components/HeaderBackdrop";
 import { JsonLd } from "../components/JsonLd";
 import HubFaqs from "../components/HubFaqs";
 import ServiceModels from "../components/ServiceModels";
+import MarketData from "../components/MarketData";
 import OtherSpecialties from "../components/OtherSpecialties";
 import { IconArrow, IconCheck } from "../components/Icons";
 import { breadcrumbSchema, deskServiceSchema, OG_IMAGE } from "../lib/seo";
@@ -239,6 +240,34 @@ export default function InfrastructureRecruiterPage() {
             </div>
           </div>
         </section>
+
+        <MarketData
+          eyebrow="The infrastructure hiring market"
+          title="Infrastructure hiring, by the numbers"
+          stats={[
+            { value: "C", label: "Overall grade for US infrastructure, ASCE 2025 Report Card" },
+            { value: "$3.6T", label: "Infrastructure investment gap over the next ten years (ASCE 2025)" },
+            { value: "49,700", label: "Construction manager openings expected each year, on average, through 2035" },
+            { value: "22,700", label: "Civil engineering openings expected each year, on average, through 2035" },
+          ]}
+          paragraphs={[
+            "The work is not in doubt. ASCE's 2025 Report Card grades the country's infrastructure a C overall, from a B for ports down to a D+ for roads and a D for stormwater and transit, and the Infrastructure Investment and Jobs Act provided $550 billion in new federal investment in roads, bridges, transit and water systems over fiscal years 2022 to 2026. Every one of those projects has to be designed, managed and inspected by people who are licensed or certified to do it.",
+            "That demand lands on more than one discipline at once. The Bureau of Labor Statistics projects about 22,700 civil engineering openings a year through 2035, 49,700 for construction managers, whose employment is growing 9%, much faster than average, and 14,800 for construction and building inspectors. Inspector employment itself is flat; those openings come from people retiring or changing careers, which is why inspection is so often the role a program is short of.",
+            "Pay follows the role. In May 2025 the median construction manager earned $114,990, the median civil engineer $100,840 and the median inspector $74,690, and the spread within each title is wide: the highest-paid 10% of construction managers earned over $189,440. Licensure, the owner's standards and location move an offer more than the title does, so we price each search against the program rather than a national average.",
+          ]}
+        />
+        {/* Sources for the figures above (not shown on the page):
+            ASCE 2025 Report Card for America's Infrastructure:
+              https://infrastructurereportcard.org/
+            FHWA, Infrastructure Investment and Jobs Act:
+              https://www.environment.fhwa.dot.gov/legislation/authorizations/IIJA.aspx
+            BLS Occupational Outlook Handbook (May 2025 pay, 2025–35 projections):
+              https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm
+              https://www.bls.gov/ooh/management/construction-managers.htm
+              https://www.bls.gov/ooh/construction-and-extraction/construction-and-building-inspectors.htm
+            Placed directly after the hero with the blueprint tone: it is the
+            only position where one added section keeps the page's paper /
+            blueprint alternation intact. */}
 
         {/* Staffing by program phase */}
         <section className="relative border-t border-navy-950/10 bg-paper py-24 sm:py-28">
