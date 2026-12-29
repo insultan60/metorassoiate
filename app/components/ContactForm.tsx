@@ -1,114 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { IconArrow, IconCheck } from "./Icons";
-import { EMAIL, GEETEST_CAPTCHA_ID } from "../lib/site";
+import { EMAIL, RECAPTCHA_SITE_KEY } from "../lib/site";
+import { Recaptcha } from "./Recaptcha";
 
 const inputCls =
   "w-full border border-white/12 bg-navy-900 px-4 py-3 text-sm text-white placeholder:text-ink-500 transition-colors focus:border-amber-500 focus:outline-none";
 
-/** The four fields GeeTest's client SDK returns on a solved puzzle — all four
- *  travel to our API and on to GeeTest's own server-side validate call, which
- *  is what actually confirms the puzzle was solved (the client result alone
- *  is not trustworthy). */
-export type GeetestResult = {
-  lot_number: string;
-  captcha_output: string;
-  pass_token: string;
-  gen_time: string;
-};
-
-type GeetestCaptcha = {
-  appendTo: (target: string | HTMLElement) => void;
-  showCaptcha: () => void;
-  onSuccess: (cb: () => void) => void;
-  onError: (cb: (err: { code: string; msg: string }) => void) => void;
-  getValidate: () => GeetestResult | false;
-  reset: () => void;
-};
-
-type InitGeetest4 = (
-  options: { captchaId: string; product?: "float" | "popup" | "bind"; language?: string },
-  callback: (captcha: GeetestCaptcha) => void
-) => void;
-
-declare global {
-  interface Window {
-    initGeetest4?: InitGeetest4;
-  }
-}
-
-const SCRIPT_ID = "geetest-v4-api";
-
-/** Load GeeTest v4's script once and resolve when the API is ready. */
-function loadGeetest(): Promise<InitGeetest4> {
-  return new Promise((resolve) => {
-    if (window.initGeetest4) return resolve(window.initGeetest4);
-
-    if (!document.getElementById(SCRIPT_ID)) {
-      const s = document.createElement("script");
-      s.id = SCRIPT_ID;
-      s.src = "https://static.geetest.com/v4/gt4.js";
-      s.async = true;
-      s.defer = true;
-      document.head.appendChild(s);
-    }
-
-    const poll = () => {
-      if (window.initGeetest4) resolve(window.initGeetest4);
-      else window.setTimeout(poll, 100);
-    };
-    poll();
-  });
-}
-
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
-  const [captcha, setCaptcha] = useState<GeetestResult | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"idle" | "verifying">("idle");
   const [error, setError] = useState("");
 
-  const boxRef = useRef<HTMLDivElement>(null);
-  const captchaRef = useRef<GeetestCaptcha | null>(null);
-
-  // No GeeTest project configured yet — don't even try to load/render the
-  // widget (an invalid captchaId just shows a broken-looking placeholder),
-  // and don't gate submission on a captcha result that can never arrive.
-  const captchaConfigured = Boolean(GEETEST_CAPTCHA_ID);
-
-  useEffect(() => {
-    if (!captchaConfigured) return;
-    let active = true;
-    loadGeetest().then((initGeetest4) => {
-      if (!active || !boxRef.current || captchaRef.current) return;
-      initGeetest4({ captchaId: GEETEST_CAPTCHA_ID, product: "float" }, (instance) => {
-        if (!active) return;
-        captchaRef.current = instance;
-        instance.appendTo(boxRef.current!);
-        instance.onSuccess(() => {
-          const result = instance.getValidate();
-          if (result) {
-            setCaptcha(result);
-            setError("");
-          }
-        });
-        instance.onError(() => setCaptcha(null));
-      });
-    });
-    return () => {
-      active = false;
-    };
-  }, [captchaConfigured]);
+  const captchaConfigured = Boolean(RECAPTCHA_SITE_KEY);
 
   const resetCaptcha = () => {
-    setCaptcha(null);
-    captchaRef.current?.reset();
+    setCaptchaToken(null);
+    setAttempt((n) => n + 1);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Read the form synchronously — currentTarget is not stable after `await`.
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") ?? "");
     const email = String(data.get("email") ?? "");
@@ -117,7 +33,7 @@ export default function ContactForm() {
     const message = String(data.get("message") ?? "");
     const sms = data.get("sms") ? "Yes" : "No";
 
-    if (captchaConfigured && !captcha) {
+    if (captchaConfigured && !captchaToken) {
       setError("Please complete the verification before sending.");
       return;
     }
@@ -129,7 +45,7 @@ export default function ContactForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          captcha,
+          captchaToken,
           name,
           email,
           phone,
@@ -141,7 +57,7 @@ export default function ContactForm() {
       const result = await res.json();
       if (!result.success) {
         setError(
-          result.error === "geetest-failed"
+          result.error === "captcha-failed"
             ? "Verification failed. Please try again."
             : "Sorry, your message couldn't be sent. Please email us directly."
         );
@@ -239,14 +155,8 @@ export default function ContactForm() {
         </span>
       </label>
 
-      {/* GeeTest v4 — "float" product mode, so this always requires the
-          visitor to actually solve the slider puzzle; nothing auto-passes.
-          Omitted entirely (not just hidden) while no CaptchaId is set — see
-          GEETEST_CAPTCHA_ID in app/lib/site.ts. */}
       {captchaConfigured && (
-        <div className="min-h-13">
-          <div ref={boxRef} />
-        </div>
+        <Recaptcha key={attempt} onChange={setCaptchaToken} />
       )}
 
       {error && (

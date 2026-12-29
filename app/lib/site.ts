@@ -59,13 +59,11 @@ export function realEnvValue(v: string | undefined): string {
   return s && !s.toUpperCase().startsWith("PASTE_YOUR") ? s : "";
 }
 
-/** GeeTest v4 CAPTCHA ID (public — safe to ship to the browser). Unlike
- *  Turnstile, GeeTest has no published test ID, so this is empty until set.
- *  Get it from https://console.geetest.com (Products > CAPTCHA v4), and set
- *  the matching GEETEST_CAPTCHA_KEY (secret) env var on the server — see
- *  app/api/contact/route.ts. Empty here means the contact form skips the
- *  bot check entirely rather than rendering a widget that can't work. */
-export const GEETEST_CAPTCHA_ID = realEnvValue(process.env.NEXT_PUBLIC_GEETEST_CAPTCHA_ID);
+/** Google reCAPTCHA v2 site key (public — safe to ship to the browser).
+ *  Get both keys from https://www.google.com/recaptcha/admin/create (v2 checkbox).
+ *  Set the matching RECAPTCHA_SECRET_KEY (secret) env var on the server.
+ *  Empty here means the contact form skips the bot check entirely. */
+export const RECAPTCHA_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "").trim();
 
 /** Base URL of the JobFolder recruiter platform (a separate app), used only
  *  to pull the recruiters its admin has approved to appear on our "Meet Our

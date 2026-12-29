@@ -1,30 +1,15 @@
-// Contact form endpoint. Verifies the GeeTest v4 puzzle result when a
-// project is configured (single-use — so this must be the ONLY place it's
-// checked), then actually delivers the message via Brevo's transactional
-// email API. This guarantees the enquiry reaches the inbox regardless of
-// whether the visitor has an email client configured.
-
-import { realEnvValue } from "../../lib/site";
-
-// Set once a CAPTCHA v4 project exists at https://console.geetest.com — must
-// match the CAPTCHA ID in app/lib/site.ts (NEXT_PUBLIC_GEETEST_CAPTCHA_ID).
-// Empty (including a leftover PASTE_YOUR_..._HERE placeholder) means no bot
-// check runs at all — see the skip below — rather than every submission
-// failing against an invalid captcha_id.
-const GEETEST_CAPTCHA_ID = realEnvValue(process.env.NEXT_PUBLIC_GEETEST_CAPTCHA_ID);
-const GEETEST_CAPTCHA_KEY = realEnvValue(process.env.GEETEST_CAPTCHA_KEY);
-const CAPTCHA_CONFIGURED = Boolean(GEETEST_CAPTCHA_ID && GEETEST_CAPTCHA_KEY);
+// Contact form endpoint. Verifies Google reCAPTCHA v2 when configured,
+// then delivers the message via Brevo's transactional email API.
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 
-// Where enquiries are delivered.
 const TO_EMAIL = "patrick@metroassoc.com";
 const TO_NAME = "Metro Associates";
 
-// Verified Brevo sender. Override with BREVO_SENDER_EMAIL in production if a
-// different verified sender/domain is preferred.
 const SENDER_EMAIL = process.env.BREVO_SENDER_EMAIL ?? "patrick@metroassoc.com";
 const SENDER_NAME = process.env.BREVO_SENDER_NAME ?? "Metro Associates Website";
+
+const RECAPTCHA_SECRET = (process.env.RECAPTCHA_SECRET_KEY ?? "").trim();
 
 function esc(s: string): string {
   return s
@@ -34,16 +19,9 @@ function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-type GeetestCaptchaBody = {
-  lot_number?: string;
-  captcha_output?: string;
-  pass_token?: string;
-  gen_time?: string;
-};
-
 export async function POST(request: Request) {
   let body: {
-    captcha?: GeetestCaptchaBody;
+    captchaToken?: string;
     name?: string;
     email?: string;
     phone?: string;
@@ -57,10 +35,7 @@ export async function POST(request: Request) {
     return Response.json({ success: false, error: "invalid-request" }, { status: 400 });
   }
 
-  const lotNumber = (body.captcha?.lot_number ?? "").toString();
-  const captchaOutput = (body.captcha?.captcha_output ?? "").toString();
-  const passToken = (body.captcha?.pass_token ?? "").toString();
-  const genTime = (body.captcha?.gen_time ?? "").toString();
+  const captchaToken = (body.captchaToken ?? "").toString();
   const name = (body.name ?? "").toString().trim().slice(0, 200);
   const email = (body.email ?? "").toString().trim().slice(0, 200);
   const phone = (body.phone ?? "").toString().trim().slice(0, 100);
@@ -72,42 +47,28 @@ export async function POST(request: Request) {
     return Response.json({ success: false, error: "missing-fields" }, { status: 400 });
   }
 
-  // 1) Verify the GeeTest puzzle (bot check) — only when a real project is
-  // configured. Left unconfigured (see CAPTCHA_CONFIGURED above), every
-  // submission would otherwise fail here against an invalid captcha_id, so
-  // this step is skipped entirely rather than rejecting real enquiries.
-  if (CAPTCHA_CONFIGURED) {
-    if (!lotNumber || !captchaOutput || !passToken || !genTime) {
-      return Response.json({ success: false, error: "missing-token" }, { status: 400 });
+  // Verify reCAPTCHA when configured. No-ops when secret key is not set.
+  if (RECAPTCHA_SECRET) {
+    if (!captchaToken) {
+      return Response.json({ success: false, error: "missing-captcha" }, { status: 400 });
     }
     try {
-      const { createHmac } = await import("node:crypto");
-      const signToken = createHmac("sha256", GEETEST_CAPTCHA_KEY).update(lotNumber).digest("hex");
-      const params = new URLSearchParams({
-        lot_number: lotNumber,
-        captcha_output: captchaOutput,
-        pass_token: passToken,
-        gen_time: genTime,
-        sign_token: signToken,
+      const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ secret: RECAPTCHA_SECRET, response: captchaToken }),
+        cache: "no-store",
       });
-      const res = await fetch(
-        `https://gcaptcha4.geetest.com/validate?captcha_id=${encodeURIComponent(GEETEST_CAPTCHA_ID)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: params.toString(),
-        }
-      );
-      const data = (await res.json()) as { result?: string };
-      if (data.result !== "success") {
-        return Response.json({ success: false, error: "geetest-failed" }, { status: 400 });
+      const data = (await res.json()) as { success?: boolean };
+      if (!data.success) {
+        return Response.json({ success: false, error: "captcha-failed" }, { status: 400 });
       }
     } catch {
-      return Response.json({ success: false, error: "geetest-unreachable" }, { status: 502 });
+      return Response.json({ success: false, error: "captcha-unreachable" }, { status: 502 });
     }
   }
 
-  // 2) Deliver the message via Brevo.
+  // Deliver the message via Brevo.
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     return Response.json({ success: false, error: "email-not-configured" }, { status: 500 });
