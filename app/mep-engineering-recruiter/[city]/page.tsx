@@ -80,7 +80,10 @@ export default async function MepCityPage({ params }: { params: Promise<{ city: 
   const openRoles = jobsForMarketPage(await listJobs(), "mep-engineering-recruiter", c.slug);
 
   const path = `/mep-engineering-recruiter/${c.slug}`;
-  const faqs = mepFaqs(c);
+  /* The standard four, then any questions this metro gets asked that the four
+     do not answer (lib/mep, extraFaqs). They render in the FAQ section below
+     and go into the FAQPage markup with the rest. */
+  const faqs = [...mepFaqs(c), ...(c.extraFaqs ?? [])];
   const flagshipProgram = c.localPrograms[0];
 
   const introPara1 = pickVariant(`${c.slug}:mep:intro1`, [
@@ -107,6 +110,13 @@ export default async function MepCityPage({ params }: { params: Promise<{ city: 
       path,
       areaCity: c.city,
       areaState: c.state,
+      /* Same treatment as the civil pages: "Temecula & Murrieta" reaches the
+         schema as two cities, and anything that is a region rather than a
+         city ("the South Bay", "inland North County") is left out, so
+         areaServed never calls a region a City. */
+      alsoServes: c.submarkets
+        ?.flatMap((s) => s.name.split(" & ").map((n) => n.trim()))
+        .filter((n) => !n.startsWith("the ") && !n.endsWith(" County") && !n.startsWith("inland ")),
     }),
     breadcrumbSchema([
       { name: "Home", path: "/" },
@@ -315,6 +325,38 @@ export default async function MepCityPage({ params }: { params: Promise<{ city: 
                 <p className="mt-4 text-lg leading-8 text-slate text-pretty">{c.licensure}</p>
               </div>
             )}
+          </div>
+        </section>
+      )}
+
+      {/* The towns this desk covers (lib/mep, submarkets). Follows the
+          blueprint hiring-focus section, so it takes the paper tone. Renders
+          only for metros that have the field. */}
+      {c.submarkets && c.submarkets.length > 0 && (
+        <section className="relative border-t border-navy-950/10 bg-paper py-24 sm:py-28">
+          <div className="container-x">
+            <div className="max-w-2xl">
+              <span className="mono-label text-amber-500">{"//"} Also covered from {c.city}</span>
+              <h2 className="display mt-5 text-4xl text-navy-950 sm:text-5xl text-balance">
+                MEP engineering recruiters for communities around {c.city}
+              </h2>
+              <p className="mt-4 text-lg leading-8 text-slate text-pretty">
+                MEP searches run out of this desk, with the building work that
+                distinguishes each area. Same recruiters, same {c.abbr} licensure
+                requirements, different building problem.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-px overflow-hidden border border-navy-950/10 bg-navy-950/10 sm:grid-cols-2 lg:grid-cols-3">
+              {c.submarkets.map((s) => (
+                <article key={s.name} className="flex flex-col bg-white p-7">
+                  <h3 className="text-[17px] font-bold leading-snug text-navy-950">{s.name}</h3>
+                  <p className="mt-2.5 text-[15px] leading-7 text-slate-500 text-pretty">
+                    {s.note}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       )}

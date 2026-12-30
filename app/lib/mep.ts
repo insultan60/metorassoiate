@@ -35,6 +35,23 @@ export interface MepCity {
   hiringFocus?: { role: string; why: string }[];
   /** Licensure and prequalification as they bite in this state. */
   licensure?: string; // city/state-specific MEP-heavy project types
+
+  /* Surrounding communities this metro's desk covers, the same field civil
+   * carries (see lib/cities) and for the same reason.
+   *
+   * Search Console showed the San Diego MEP page going from no impressions to
+   * 752 in a week, almost all of them for "mep engineering recruiters in
+   * <town>" across Southern California (Murrieta, Chula Vista, Temecula, El
+   * Centro, Calexico...), at an average position of 13.7 and no clicks.
+   * Google was guessing at the nearest MEP page; the page named none of the
+   * towns. Naming the ones this desk genuinely serves, with a line on what the
+   * MEP work there is, answers the query without adding a URL per town. */
+  submarkets?: { name: string; note: string }[];
+
+  /* Questions specific to this metro, appended to the standard four. Only
+   * where Search Console shows the question being asked, and only answers the
+   * site can stand behind: what we screen for, not who we have placed. */
+  extraFaqs?: { q: string; a: string }[];
 }
 
 export const MEP_CITIES: MepCity[] = [
@@ -1575,6 +1592,50 @@ export const MEP_CITIES: MepCity[] = [
     ],
     licensure:
       "California licenses through the Board for Professional Engineers, Land Surveyors and Geologists, with mechanical and electrical recognized as their own branches, and it does not grant straightforward comity to an out-of-state PE. Federal work on the bases sits outside state licensure for approval but carries its own design criteria and clearance requirements, which is frequently the harder credential to obtain.",
+    /* The San Diego desk's own catchment: the county, southwest Riverside
+       County and the Imperial Valley. The Inland Empire, Orange County, LA
+       and Ventura towns in the same Search Console report belong to the Los
+       Angeles page, not this one. */
+    submarkets: [
+      {
+        name: "Chula Vista & the South Bay",
+        note: "New residential and mixed-use communities, plus the industrial and logistics buildings around Otay Mesa and the border crossings.",
+      },
+      {
+        name: "Oceanside & North County",
+        note: "Carlsbad's life-science and technology campuses, and federal facility work tied to Camp Pendleton, built to military design criteria.",
+      },
+      {
+        name: "Escondido & inland North County",
+        note: "Palomar Medical Center and other healthcare, school and civic buildings inland, where summers run warmer than on the coast and cooling loads rise with them.",
+      },
+      {
+        name: "Temecula & Murrieta",
+        note: "Fast-growing southwest Riverside County, with hospitals including Temecula Valley Hospital and Loma Linda University Medical Center–Murrieta. Separate cities, separate permitting, the same California licensure.",
+      },
+      {
+        name: "El Centro & Calexico",
+        note: "Imperial Valley hospital, food-processing and port-of-entry facilities, in a hot desert climate with cooling loads nothing like San Diego's mild coast.",
+      },
+    ],
+    /* Fact-checked when written (Dec 2026): Otay Ranch and Millenia (Chula
+       Vista), Otay Mesa's cross-border warehouse market (CBRE, FreightWaves),
+       Carlsbad's life-science employers and Camp Pendleton bordering
+       Oceanside (Wikipedia), UFC as mandatory DoD criteria (WBDG), Palomar
+       Medical Center Escondido, Escondido's warmer summers (city of
+       Escondido), Temecula Valley Hospital and LLUMC–Murrieta, El Centro
+       Regional Medical Center, Imperial Valley food processing (IVEDC), and
+       HCAI's state review of hospital construction (hcai.ca.gov). */
+    extraFaqs: [
+      {
+        q: "Do you recruit MEP engineers and commissioning managers for data center projects in California?",
+        a: "Yes. Data center searches are screened on the systems that define the building: medium-voltage distribution, UPS and generator plant, high-density cooling, and commissioning through integrated systems testing. For commissioning managers we look for experience leading every commissioning level on a live mission-critical project, not just documenting one, because that is what an owner's schedule depends on.",
+      },
+      {
+        q: "Where can I hire MEP engineers experienced with California hospital codes?",
+        a: "California hospital projects are reviewed by the state's Department of Health Care Access and Information (HCAI, formerly OSHPD) rather than the local building department, and that review is a specialism of its own. We screen healthcare MEP candidates for direct HCAI submittal experience, medical gas and essential electrical systems, and infection-control ventilation, which is what shortens a hospital project's approval rather than lengthening it.",
+      },
+    ],
   },
   {
     slug: "san-antonio-tx",
